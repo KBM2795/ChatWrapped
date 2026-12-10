@@ -1,0 +1,16 @@
+{
+  "name": "ChatWrapped — WhatsApp Wrapped",
+  "short_name": "ChatWrapped",
+  "description": "Your Chats. Your Year. Your Device. Privacy-first WhatsApp Wrapped inside your browser.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e5e4e0",
+  "theme_color": "#0b0b0c",
+  "icons": [
+    {
+      "src": "/icon.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg"
+    }
+  ]
+}

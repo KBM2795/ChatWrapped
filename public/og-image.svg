@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#e5e4e0" />
+  <rect x="64" y="56" width="1072" height="518" rx="28" fill="#0b0b0c" />
+  <circle cx="1010" cy="140" r="78" fill="#18f24a" />
+  <text
+    x="120"
+    y="215"
+    fill="#18f24a"
+    font-family="monospace"
+    font-weight="700"
+    font-size="28"
+    letter-spacing="4"
+  >
+    YOUR CHATS. YOUR YEAR. YOUR DEVICE.
+  </text>
+  <text
+    x="120"
+    y="335"
+    fill="#ffffff"
+    font-family="Arial Black, Impact, sans-serif"
+    font-weight="900"
+    font-size="94"
+  >
+    YOUR WHATSAPP.
+  </text>
+  <text
+    x="120"
+    y="445"
+    fill="#18f24a"
+    font-family="Arial Black, Impact, sans-serif"
+    font-weight="900"
+    font-size="94"
+  >
+    WRAPPED.
+  </text>
+  <text
+    x="120"
+    y="520"
+    fill="#d4d4d8"
+    font-family="monospace"
+    font-size="24"
+  >
+    100% PRIVATE • ZERO UPLOADS • BUILT BY @KOSHIK.AI
+  </text>
+</svg>
