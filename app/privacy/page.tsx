@@ -82,7 +82,16 @@ export default function PrivacyPage() {
             <strong>Crucially:</strong> Your WhatsApp chat files, participant names, phone numbers, messages, and generated analytics are never sent over the network, never appear in URLs, and never touch any hosting server or third-party service. Closing or refreshing the tab, or clicking &ldquo;Clear &amp; Reset&rdquo;, terminates the local Web Worker and discards all in-memory chat data.
           </p>
           <p className="text-sm text-[#18181a]/80 leading-relaxed">
-            ChatWrapped also enforces a restrictive Content Security Policy (<code>connect-src &apos;self&apos;</code>) and ships all fonts and icons locally — zero third-party analytics, tracking pixels, or external AI APIs are included.
+            ChatWrapped also enforces a restrictive Content Security Policy (<code>connect-src &apos;self&apos;</code>) and ships all fonts and icons locally — zero third-party analytics, tracking pixels, or external AI APIs are included. This project is open source and verifiable on GitHub at{" "}
+            <a
+              href="https://github.com/KBM2795/ChatWrapped"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono font-bold underline"
+            >
+              KBM2795/ChatWrapped
+            </a>
+            .
           </p>
         </section>
       </main>

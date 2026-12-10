@@ -58,6 +58,15 @@ export default function AboutPage() {
               Follow @koshik.ai on Instagram
               <ExternalLink className="w-4 h-4" />
             </a>
+            <a
+              href="https://github.com/KBM2795/ChatWrapped"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#18181a] font-bold text-sm hover:bg-[#efece6] transition"
+            >
+              GitHub: KBM2795/ChatWrapped
+              <ExternalLink className="w-4 h-4" />
+            </a>
             <Link
               href="/privacy"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/25 text-white font-semibold text-sm hover:border-[#53c619] transition"
