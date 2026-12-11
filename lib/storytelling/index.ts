@@ -324,6 +324,9 @@ export function buildIndividualSlides(
       yearLabel,
       namesSummary,
       totalMessages: analytics.totalMessages,
+      totalWords: analytics.totalWords.toLocaleString(),
+      activeDays: `${analytics.activeDays} days`,
+      longestStreak: `${analytics.longestStreakDays} days`,
       topWord: topWord?.word ?? "—",
       topEmoji: topEmoji?.emoji ?? "💬",
       fastestReplier:
@@ -333,6 +336,9 @@ export function buildIndividualSlides(
       topStarter: analytics.sessions.starters[0]
         ? `${dName(analytics.sessions.starters[0].participant)} (${analytics.sessions.starters[0].percentage}%)`
         : "—",
+      nightOwl: analytics.nightOwl.leader
+        ? `${dName(analytics.nightOwl.leader.participant)} (${analytics.nightOwl.leader.count})`
+        : analytics.mostActiveMonth?.label ?? "—",
     },
   });
 
@@ -593,11 +599,15 @@ export function buildGroupSlides(
     data: {
       yearLabel,
       totalMessages: analytics.totalMessages,
-      activeParticipants: analytics.activeParticipants,
+      activeParticipants: `${analytics.activeParticipants} members`,
+      activeDays: `${analytics.activeDays} days`,
       ceo: analytics.ceo ? `${dName(analytics.ceo.participant)} (${analytics.ceo.percentage}%)` : "—",
       topWord: analytics.topWords[0]?.word ?? "—",
       topEmoji: analytics.topEmojis[0]?.emoji ?? "🔥",
       busiestDay: analytics.busiestDay ? `${analytics.busiestDay.dateKey} (${analytics.busiestDay.count})` : "—",
+      nightOwl: analytics.nightOwl
+        ? `${dName(analytics.nightOwl.participant)} (${analytics.nightOwl.count})`
+        : analytics.mostActiveMonth?.label ?? "—",
     },
   });
 

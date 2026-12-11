@@ -182,9 +182,10 @@ export async function renderSlideToCanvas(
   const caption = sanitize(slide.caption);
   const statPrimary = slide.statPrimary ? sanitize(slide.statPrimary) : "";
   const statSecondary = slide.statSecondary ? sanitize(slide.statSecondary) : "";
-  const kicker = options.includeYear
-    ? `${slide.kicker} • ${wrapped.yearLabel}`
-    : slide.kicker;
+  const kicker =
+    options.includeYear && !slide.kicker.includes(wrapped.yearLabel)
+      ? `${slide.kicker} • ${wrapped.yearLabel}`
+      : slide.kicker;
   const data = slide.data ?? {};
 
   if (archetype === "rings-year") {
@@ -450,7 +451,7 @@ export async function renderSlideToCanvas(
     ctx.fillRect(0, 0, drawW, drawH);
 
     ctx.save();
-    ctx.strokeStyle = "rgba(239,236,230,0.22)";
+    ctx.strokeStyle = "rgba(239,236,230,0.14)";
     ctx.lineWidth = 3;
     const cx = drawW / 2;
     const cy = drawH * 0.44;
@@ -469,9 +470,9 @@ export async function renderSlideToCanvas(
     drawTopMark(ctx, drawW / 2, 120, false, iconImg);
 
     if (slide.kind === "summary") {
-      const padX = 96;
+      const padX = 88;
       const contentW = drawW - padX * 2;
-      let y = Math.round(drawH * 0.22);
+      let y = Math.round(drawH * 0.21);
 
       // Green pill kicker
       ctx.save();
@@ -484,15 +485,15 @@ export async function renderSlideToCanvas(
       ctx.fillStyle = "#18181a";
       ctx.textBaseline = "middle";
       ctx.fillText(kicker.toUpperCase(), padX + 26, y + 25, kw - 52);
-      y += 78;
+      y += 76;
 
       // Bold headline
       ctx.fillStyle = "#ffffff";
       ctx.textBaseline = "top";
-      ctx.font = `900 72px "Archivo Black", Impact, sans-serif`;
+      ctx.font = `900 76px "Archivo Black", Impact, sans-serif`;
       for (const line of wrapTextLines(ctx, headline, contentW).slice(0, 2)) {
         ctx.fillText(line, padX, y);
-        y += 84;
+        y += 88;
       }
       y += 28;
 
@@ -503,16 +504,29 @@ export async function renderSlideToCanvas(
           String(sData.totalMessages?.toLocaleString?.() ?? statPrimary ?? "0"),
           "#53c619",
         ],
-        ["TOP WORD", sanitize(String(sData.topWord ?? "—")), "#7d6bf2"],
+        [
+          sData.totalWords ? "WORDS WRITTEN" : "ACTIVE VOICES",
+          String(sData.totalWords ?? sData.activeParticipants ?? "—"),
+          "#ffffff",
+        ],
+        ["ACTIVE DAYS", String(sData.activeDays ?? "—"), "#ffffff"],
+        [
+          sData.longestStreak ? "BEST STREAK" : "BUSIEST DAY",
+          String(sData.longestStreak ?? sData.busiestDay ?? "—"),
+          "#7d6bf2",
+        ],
+        ["TOP WORD", sanitize(String(sData.topWord ?? "—")), "#53c619"],
         ["TOP EMOJI", String(sData.topEmoji ?? "💬"), "#ffffff"],
         [
           sData.fastestReplier ? "FASTEST REPLIER" : "GROUP CEO",
           sanitize(String(sData.fastestReplier ?? sData.ceo ?? "—")),
           "#ffffff",
         ],
+        ["NIGHT OWL", sanitize(String(sData.nightOwl ?? "—")), "#e33519"],
       ];
 
-      for (const [label, val, valColor] of rows) {
+      const colW = (contentW - 48) / 2;
+      for (let i = 0; i < rows.length; i += 2) {
         ctx.strokeStyle = "rgba(255,255,255,0.18)";
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -520,18 +534,24 @@ export async function renderSlideToCanvas(
         ctx.lineTo(drawW - padX, y);
         ctx.stroke();
 
-        ctx.textBaseline = "middle";
-        ctx.textAlign = "left";
-        ctx.fillStyle = "rgba(255,255,255,0.6)";
-        ctx.font = `700 24px "JetBrains Mono", monospace`;
-        ctx.fillText(label, padX, y + 54);
+        for (let c = 0; c < 2; c++) {
+          const item = rows[i + c];
+          if (!item) continue;
+          const [label, val, valColor] = item;
+          const x = padX + c * (colW + 48);
 
-        ctx.textAlign = "right";
-        ctx.fillStyle = valColor;
-        ctx.font = `900 40px "Archivo Black", Impact, sans-serif`;
-        ctx.fillText(val, drawW - padX, y + 54, contentW * 0.55);
+          ctx.textBaseline = "top";
+          ctx.textAlign = "left";
+          ctx.fillStyle = "rgba(255,255,255,0.58)";
+          ctx.font = `700 22px "JetBrains Mono", monospace`;
+          ctx.fillText(label, x, y + 24, colW);
 
-        y += 108;
+          ctx.fillStyle = valColor;
+          ctx.font = `900 42px "Archivo Black", Impact, sans-serif`;
+          ctx.fillText(val, x, y + 60, colW);
+        }
+
+        y += 140;
       }
 
       ctx.strokeStyle = "rgba(255,255,255,0.18)";
@@ -539,6 +559,14 @@ export async function renderSlideToCanvas(
       ctx.moveTo(padX, y);
       ctx.lineTo(drawW - padX, y);
       ctx.stroke();
+
+      if (options.includeCaption) {
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "rgba(255,255,255,0.58)";
+        ctx.font = `700 22px "JetBrains Mono", monospace`;
+        ctx.fillText(caption, drawW / 2, y + 40, contentW);
+      }
       ctx.restore();
     } else {
       ctx.save();
@@ -639,12 +667,12 @@ export async function renderSlideToCanvas(
 
   ctx.save();
   const isLightFooter = archetype === "cream-blocks";
-  ctx.fillStyle = isLightFooter ? "rgba(24,24,26,0.55)" : "rgba(239,236,230,0.55)";
+  ctx.fillStyle = isLightFooter ? "rgba(24,24,26,0.55)" : "rgba(239,236,230,0.45)";
   ctx.font = `700 20px "JetBrains Mono", monospace`;
   ctx.textBaseline = "bottom";
-  ctx.fillText("CHATWRAPPED • WRAPPED.KOSHIK.APP", 64, drawH - 42);
+  ctx.fillText("CHATWRAPPED", 64, drawH - 42);
   ctx.textAlign = "right";
-  ctx.fillText("BUILT BY @KOSHIK.AI", drawW - 64, drawH - 42);
+  ctx.fillText("@KOSHIK.AI", drawW - 64, drawH - 42);
   ctx.restore();
 
   return canvas;

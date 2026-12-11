@@ -58,12 +58,12 @@ test.describe("ChatWrapped End-to-End Verification", () => {
     await expect(
       shareModal.getByRole("button", { name: /Download Slideshow Video with Song/i })
     ).toBeVisible();
-    // Privacy default: hide names checked by default
+    // Hide names toggle unchecked by default
     await expect(
       shareModal.getByRole("checkbox", {
         name: /Hide names & phone numbers/i,
       })
-    ).toBeChecked();
+    ).not.toBeChecked();
     await shareModal.getByRole("button", { name: "Close share modal" }).click();
 
     // Open Detailed Analytics Dashboard

@@ -28,8 +28,7 @@ export function ShareCardModal({ wrapped, onClose }: ShareCardModalProps) {
   const summarySlide =
     wrapped.slides[wrapped.slides.length - 1] ?? wrapped.slides[0];
 
-  // Privacy default: hide names & phone numbers by default in exports
-  const [hideNames, setHideNames] = useState(true);
+  const [hideNames, setHideNames] = useState(false);
   const [includeYear, setIncludeYear] = useState(true);
   const [includeCaption, setIncludeCaption] = useState(true);
 
@@ -42,8 +41,9 @@ export function ShareCardModal({ wrapped, onClose }: ShareCardModalProps) {
   const [isExportingVideo, setIsExportingVideo] = useState(false);
   const [videoProgress, setVideoProgress] = useState(0);
   const [videoStatus, setVideoStatus] = useState("");
+  const [videoBlob, setVideoBlob] = useState<Blob | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
-  const [videoExt, setVideoExt] = useState<"mp4" | "webm">("webm");
+  const [videoExt, setVideoExt] = useState<"mp4" | "webm">("mp4");
   const [exportError, setExportError] = useState<string | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
@@ -146,6 +146,7 @@ export function ShareCardModal({ wrapped, onClose }: ShareCardModalProps) {
         signal: controller.signal,
       });
 
+      setVideoBlob(result.blob);
       setVideoUrl(result.url);
       setVideoExt(result.extension);
 
@@ -367,9 +368,29 @@ export function ShareCardModal({ wrapped, onClose }: ShareCardModalProps) {
             )}
 
             {videoUrl && !isExportingVideo && (
-              <div className="space-y-2 pt-2 border-t border-white/10">
-                <div className="text-xs font-mono text-[#53c619]">
-                  Video ready ({videoExt.toUpperCase()}) — preview or save again:
+              <div className="space-y-2.5 pt-2 border-t border-white/10">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-mono text-[#53c619]">
+                    Video ready ({videoExt.toUpperCase()})
+                  </span>
+                  {videoBlob && typeof navigator !== "undefined" && "share" in navigator && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const file = new File(
+                          [videoBlob],
+                          `chatwrapped-${wrapped.yearLabel.replace(/\s+/g, "-")}.${videoExt}`,
+                          { type: videoExt === "mp4" ? "video/mp4" : "video/webm" }
+                        );
+                        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+                          navigator.share({ files: [file], title: "My ChatWrapped" }).catch(() => {});
+                        }
+                      }}
+                      className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-[#53c619] text-[#18181a] cursor-pointer"
+                    >
+                      Share Video
+                    </button>
+                  )}
                 </div>
                 <video
                   src={videoUrl}

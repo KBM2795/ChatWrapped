@@ -480,42 +480,80 @@ export function StorySlideRenderer({ slide }: { slide: WrappedSlide }) {
               </h2>
             </div>
 
-            {/* Clean open typographic stat rows (no nested boxes) */}
-            <div className="divide-y divide-white/15 border-y border-white/15">
-              <div className="py-3 flex items-baseline justify-between gap-4">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-white/55">
+            {/* Clean 2-column x 4-row open typographic stat grid (8 cool stats, zero nested boxes) */}
+            <div className="grid grid-cols-2 gap-x-4 divide-y divide-white/15 border-y border-white/15">
+              <div className="py-2.5">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-white/55">
                   Total Messages
-                </span>
-                <span
-                  className="text-2xl font-black text-[#53c619]"
+                </div>
+                <div
+                  className="text-xl sm:text-2xl font-black text-[#53c619] truncate"
                   style={{ fontFamily: "var(--font-display)" }}
                 >
                   {String(summaryData.totalMessages?.toLocaleString?.() ?? slide.statPrimary ?? "0")}
-                </span>
+                </div>
               </div>
-              <div className="py-3 flex items-baseline justify-between gap-4">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-white/55">
+              <div className="py-2.5">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-white/55">
+                  {summaryData.totalWords ? "Words Written" : "Active Voices"}
+                </div>
+                <div
+                  className="text-xl sm:text-2xl font-black text-white truncate"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  {String(summaryData.totalWords ?? summaryData.activeParticipants ?? "—")}
+                </div>
+              </div>
+
+              <div className="py-2.5">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-white/55">
+                  Active Days
+                </div>
+                <div className="text-base sm:text-lg font-extrabold text-white truncate">
+                  {String(summaryData.activeDays ?? "—")}
+                </div>
+              </div>
+              <div className="py-2.5">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-white/55">
+                  {summaryData.longestStreak ? "Best Streak" : "Busiest Day"}
+                </div>
+                <div className="text-base sm:text-lg font-extrabold text-[#7d6bf2] truncate">
+                  {String(summaryData.longestStreak ?? summaryData.busiestDay ?? "—")}
+                </div>
+              </div>
+
+              <div className="py-2.5">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-white/55">
                   Top Word
-                </span>
-                <span className="text-lg font-extrabold text-[#7d6bf2] truncate">
+                </div>
+                <div className="text-base sm:text-lg font-extrabold text-[#53c619] truncate">
                   {String(summaryData.topWord ?? "—")}
-                </span>
+                </div>
               </div>
-              <div className="py-3 flex items-baseline justify-between gap-4">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-white/55">
+              <div className="py-2.5">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-white/55">
                   Top Emoji
-                </span>
-                <span className="text-2xl">
+                </div>
+                <div className="text-2xl leading-none pt-0.5">
                   {String(summaryData.topEmoji ?? "💬")}
-                </span>
+                </div>
               </div>
-              <div className="py-3 flex items-baseline justify-between gap-4">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-white/55">
+
+              <div className="py-2.5">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-white/55">
                   {summaryData.fastestReplier ? "Fastest Replier" : "Group CEO"}
-                </span>
-                <span className="text-base sm:text-lg font-extrabold text-white truncate max-w-[60%] text-right">
+                </div>
+                <div className="text-sm sm:text-base font-extrabold text-white truncate">
                   {String(summaryData.fastestReplier ?? summaryData.ceo ?? "—")}
-                </span>
+                </div>
+              </div>
+              <div className="py-2.5">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-white/55">
+                  Night Owl
+                </div>
+                <div className="text-sm sm:text-base font-extrabold text-[#e33519] truncate">
+                  {String(summaryData.nightOwl ?? "—")}
+                </div>
               </div>
             </div>
 
