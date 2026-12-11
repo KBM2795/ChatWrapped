@@ -260,13 +260,13 @@ export function StorySlideRenderer({ slide }: { slide: WrappedSlide }) {
               {replies.slice(0, 2).map((r, i) => (
                 <div
                   key={r.name}
-                  className="px-3.5 py-2.5 rounded-xl bg-white/[0.07] border border-white/10 flex items-center justify-between text-xs font-mono"
+                  className="px-4 py-3 rounded-xl bg-white/[0.07] border border-white/10 flex items-center justify-between gap-2 text-sm sm:text-base"
                 >
-                  <span className="font-bold text-white truncate max-w-[55%]">
+                  <span className="font-extrabold text-white truncate max-w-[60%]">
                     {i === 0 ? "⚡ " : ""}
                     {r.name}
                   </span>
-                  <span className="text-[#7d6bf2] font-bold">
+                  <span className="text-[#7d6bf2] font-mono font-bold text-xs sm:text-sm shrink-0">
                     {r.medianLabel}
                   </span>
                 </div>
@@ -285,6 +285,8 @@ export function StorySlideRenderer({ slide }: { slide: WrappedSlide }) {
 
   // 3. ARCHETYPE C: Warm Cream + Thin Black Loop Lines + Stacked Solid Black Pill Blocks + Colored Dots
   if (archetype === "cream-blocks") {
+    const isAwards = Array.isArray(data.awards);
+    const awardsList = isAwards ? (data.awards as AwardItem[]).slice(0, 4) : [];
     const blocks: string[] = [];
     if (Array.isArray(data.topWords)) {
       for (const w of (data.topWords as Array<{ word: string; count: number }>).slice(0, 5)) {
@@ -292,11 +294,7 @@ export function StorySlideRenderer({ slide }: { slide: WrappedSlide }) {
       }
     } else if (Array.isArray(data.topFive)) {
       for (const row of (data.topFive as Array<{ rank: number; name: string; percentage: number }>).slice(0, 5)) {
-        blocks.push(`#${row.rank} ${row.name} (${row.percentage}%)`);
-      }
-    } else if (Array.isArray(data.awards)) {
-      for (const a of (data.awards as AwardItem[]).slice(0, 4)) {
-        blocks.push(`${a.title}: ${a.winner}`);
+        blocks.push(`#${row.rank} ${row.name} · ${row.percentage}%`);
       }
     }
 
@@ -357,8 +355,30 @@ export function StorySlideRenderer({ slide }: { slide: WrappedSlide }) {
             {slide.kicker}
           </div>
 
-          {blocks.length > 0 ? (
-            <div className="flex flex-col items-start gap-2 pt-1">
+          {isAwards && awardsList.length > 0 ? (
+            <div className="flex flex-col items-start gap-2 pt-1 w-full">
+              {awardsList.map((a, idx) => (
+                <motion.div
+                  key={a.id}
+                  initial={{ opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: idx * 0.08 }}
+                  className="bg-[#18181a] text-[#efece6] px-4 py-2.5 max-w-full"
+                >
+                  <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#53c619]">
+                    {a.title}
+                  </div>
+                  <div
+                    className="text-xl sm:text-2xl font-black leading-tight break-words"
+                    style={{ fontFamily: "var(--font-display)" }}
+                  >
+                    {a.winner}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          ) : blocks.length > 0 ? (
+            <div className="flex flex-col items-start gap-2 pt-1 w-full">
               {blocks.map((label, idx) => (
                 <motion.div
                   key={label}
@@ -366,8 +386,8 @@ export function StorySlideRenderer({ slide }: { slide: WrappedSlide }) {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: idx * 0.08 }}
                   className={cn(
-                    "bg-[#18181a] text-[#efece6] px-4 py-2 font-black tracking-tight max-w-full truncate",
-                    idx === 0 ? "text-2xl sm:text-3xl" : "text-lg sm:text-xl"
+                    "bg-[#18181a] text-[#efece6] px-4 py-2 font-black tracking-tight max-w-full break-words leading-tight",
+                    idx === 0 ? "text-xl sm:text-2xl" : "text-base sm:text-lg"
                   )}
                   style={{ fontFamily: "var(--font-display)" }}
                 >
@@ -493,7 +513,7 @@ export function StorySlideRenderer({ slide }: { slide: WrappedSlide }) {
                 <span className="text-[11px] font-mono uppercase tracking-wider text-white/55">
                   {summaryData.fastestReplier ? "Fastest Replier" : "Group CEO"}
                 </span>
-                <span className="text-sm font-bold text-white truncate max-w-[55%] text-right">
+                <span className="text-base sm:text-lg font-extrabold text-white truncate max-w-[60%] text-right">
                   {String(summaryData.fastestReplier ?? summaryData.ceo ?? "—")}
                 </span>
               </div>
@@ -527,20 +547,23 @@ export function StorySlideRenderer({ slide }: { slide: WrappedSlide }) {
             )}
 
             {slide.statSecondary && (
-              <div className="text-xs font-mono text-[#7d6bf2] font-bold uppercase tracking-wider">
+              <div
+                className="text-2xl sm:text-3xl font-black text-[#7d6bf2] tracking-tight break-words max-w-full"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
                 {slide.statSecondary}
               </div>
             )}
 
             {participantsData && (
-              <div className="w-full max-w-xs space-y-2.5 pt-2 text-left">
+              <div className="w-full max-w-xs space-y-3 pt-2 text-left">
                 {participantsData.slice(0, 2).map((p, idx) => (
-                  <div key={p.name} className="space-y-1">
-                    <div className="text-xs font-mono flex justify-between">
-                      <span className="truncate max-w-[65%] font-bold text-white">
+                  <div key={p.name} className="space-y-1.5">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="truncate max-w-[68%] text-base sm:text-lg font-extrabold text-white">
                         {p.name}
                       </span>
-                      <span className={idx === 0 ? "text-[#53c619] font-bold" : "text-white/75"}>
+                      <span className={cn("font-mono text-sm", idx === 0 ? "text-[#53c619] font-bold" : "text-white/80 font-bold")}>
                         {p.percentage}%
                       </span>
                     </div>

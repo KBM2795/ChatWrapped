@@ -24,11 +24,11 @@ import { ShareCardModal } from "@/components/share-cards/ShareCardModal";
 type AppStage = "landing" | "config" | "story" | "dashboard";
 
 function createDefaultConfig(parsed: ParsedChatResult): WrappedConfig {
-  const currentYear = new Date().getFullYear();
-  const hasCurrentYear = parsed.availableYears.includes(currentYear);
-  const selectedYear = hasCurrentYear
-    ? currentYear
-    : parsed.availableYears[0] ?? null;
+  const targetYear = 2026;
+  const hasTargetYear = parsed.availableYears.includes(targetYear);
+  const selectedYear = hasTargetYear
+    ? targetYear
+    : parsed.availableYears[0] ?? targetYear;
 
   const selfParticipant =
     parsed.participants.find((p) => p.toLowerCase() === "you") ??
@@ -38,7 +38,7 @@ function createDefaultConfig(parsed: ParsedChatResult): WrappedConfig {
   return {
     conversationType: parsed.suggestedType,
     selfParticipant,
-    dateScope: selectedYear !== null ? "year" : "all",
+    dateScope: "year",
     selectedYear,
     aliases: {},
     hideIdentity: false,

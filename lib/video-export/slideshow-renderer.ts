@@ -29,8 +29,8 @@ function pickSupportedVideoMime(): {
   const candidates: Array<{ mimeType: string; extension: "mp4" | "webm" }> = [
     { mimeType: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", extension: "mp4" },
     { mimeType: "video/mp4", extension: "mp4" },
-    { mimeType: "video/webm;codecs=vp9,opus", extension: "webm" },
     { mimeType: "video/webm;codecs=vp8,opus", extension: "webm" },
+    { mimeType: "video/webm;codecs=vp9,opus", extension: "webm" },
     { mimeType: "video/webm", extension: "webm" },
   ];
 
@@ -50,7 +50,7 @@ export async function renderWrappedSlideshowVideo(
     hideNames,
     includeYear,
     includeCaption,
-    secondsPerSlide = 2.8,
+    secondsPerSlide = 2.6,
     audioUrl = "/studiokolomna-hip-hop-beat-636581.mp3",
     onProgress,
     signal,
@@ -94,7 +94,7 @@ export async function renderWrappedSlideshowVideo(
   const stage = document.createElement("canvas");
   stage.width = VIDEO_W;
   stage.height = VIDEO_H;
-  const ctx = stage.getContext("2d");
+  const ctx = stage.getContext("2d", { alpha: false });
   if (!ctx) throw new Error("Canvas 2D context unavailable.");
 
   // 3. Setup audio track from local MP3 via AudioContext
@@ -145,7 +145,7 @@ export async function renderWrappedSlideshowVideo(
   const chunks: BlobPart[] = [];
   const recorder = new MediaRecorder(combinedStream, {
     mimeType,
-    videoBitsPerSecond: 3_500_000,
+    videoBitsPerSecond: 5_000_000,
   });
 
   recorder.ondataavailable = (e) => {
@@ -161,30 +161,53 @@ export async function renderWrappedSlideshowVideo(
     };
   });
 
-  // Draw initial frame before starting recorder
-  ctx.drawImage(slideCanvases[0], 0, 0);
+  const drawProgressBars = (activeIdx: number, slideElapsed: number, slideDurationMs: number) => {
+    const barPad = 24;
+    const gap = 6;
+    const barW =
+      (VIDEO_W - barPad * 2 - gap * (slides.length - 1)) / slides.length;
+    const barY = 22;
+    for (let i = 0; i < slides.length; i++) {
+      const x = barPad + i * (barW + gap);
+      ctx.fillStyle = "rgba(128,128,128,0.4)";
+      ctx.fillRect(x, barY, barW, 5);
+      const fill =
+        i < activeIdx ? 1 : i === activeIdx ? Math.min(1, slideElapsed / slideDurationMs) : 0;
+      if (fill > 0) {
+        ctx.fillStyle = "#53c619";
+        ctx.fillRect(x, barY, barW * fill, 5);
+      }
+    }
+  };
 
-  recorder.start(250);
+  // Paint initial frame before starting recorder
+  ctx.drawImage(slideCanvases[0], 0, 0);
+  drawProgressBars(0, 0, secondsPerSlide * 1000);
+
+  recorder.start(500);
   if (audioSource) {
     audioSource.start(0);
   }
 
   const slideDurationMs = secondsPerSlide * 1000;
   const totalDurationMs = slideDurationMs * slides.length;
-  const transitionMs = 360;
+  const transitionMs = 280;
   const startTime = performance.now();
 
   await new Promise<void>((resolve, reject) => {
-    const drawFrame = () => {
+    const timer = setInterval(() => {
       if (signal?.aborted) {
+        clearInterval(timer);
         reject(new Error("Cancelled"));
         return;
       }
 
       const elapsed = performance.now() - startTime;
       if (elapsed >= totalDurationMs) {
-        // Draw final frame cleanly
+        clearInterval(timer);
+        ctx.globalAlpha = 1;
         ctx.drawImage(slideCanvases[slides.length - 1], 0, 0);
+        drawProgressBars(slides.length - 1, slideDurationMs, slideDurationMs);
         onProgress?.(98, "Finalizing video…");
         resolve();
         return;
@@ -196,46 +219,24 @@ export async function renderWrappedSlideshowVideo(
       );
       const slideElapsed = elapsed - idx * slideDurationMs;
 
-      ctx.clearRect(0, 0, VIDEO_W, VIDEO_H);
-
+      // Opaque draw without clearRect to eliminate flicker/glitches
       if (idx > 0 && slideElapsed < transitionMs) {
         const t = slideElapsed / transitionMs;
-        const eased = 1 - Math.pow(1 - t, 3);
+        ctx.globalAlpha = 1;
         ctx.drawImage(slideCanvases[idx - 1], 0, 0);
-        ctx.save();
-        ctx.globalAlpha = eased;
-        ctx.translate(0, (1 - eased) * 40);
+        ctx.globalAlpha = t;
         ctx.drawImage(slideCanvases[idx], 0, 0);
-        ctx.restore();
+        ctx.globalAlpha = 1;
       } else {
+        ctx.globalAlpha = 1;
         ctx.drawImage(slideCanvases[idx], 0, 0);
       }
 
-      // Draw top story progress bars
-      const barPad = 24;
-      const gap = 6;
-      const barW =
-        (VIDEO_W - barPad * 2 - gap * (slides.length - 1)) / slides.length;
-      const barY = 22;
-      for (let i = 0; i < slides.length; i++) {
-        const x = barPad + i * (barW + gap);
-        ctx.fillStyle = "rgba(255,255,255,0.28)";
-        ctx.fillRect(x, barY, barW, 5);
-        const fill =
-          i < idx ? 1 : i === idx ? Math.min(1, slideElapsed / slideDurationMs) : 0;
-        if (fill > 0) {
-          ctx.fillStyle = "#18f24a";
-          ctx.fillRect(x, barY, barW * fill, 5);
-        }
-      }
+      drawProgressBars(idx, slideElapsed, slideDurationMs);
 
       const pct = 35 + Math.round((elapsed / totalDurationMs) * 62);
       onProgress?.(pct, `Recording slide ${idx + 1} of ${slides.length}…`);
-
-      requestAnimationFrame(drawFrame);
-    };
-
-    requestAnimationFrame(drawFrame);
+    }, 33);
   }).finally(() => {
     try {
       audioSource?.stop();
