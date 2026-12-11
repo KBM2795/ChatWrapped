@@ -1,5 +1,8 @@
-const CACHE_NAME = "chatwrapped-static-v1";
+const CACHE_NAME = "chatwrapped-static-v2";
 const SHELL_URLS = ["/", "/privacy", "/about", "/icon.jpg", "/manifest.webmanifest"];
+
+// Transient in-memory holder for Android PWA Web Share Target files (never persisted)
+let pendingSharedFile = null;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -23,11 +26,42 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "CLAIM_SHARED_FILE") {
+    const port = event.ports && event.ports[0];
+    const file = pendingSharedFile;
+    pendingSharedFile = null;
+    if (port) {
+      port.postMessage({ file });
+    }
+  }
+});
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  // Handle local Android PWA Share Target POST without ever touching a server
+  if (req.method === "POST" && url.pathname === "/" && url.searchParams.get("shared") === "1") {
+    event.respondWith(
+      (async () => {
+        try {
+          const formData = await req.formData();
+          const shared = formData.get("chat");
+          if (shared && typeof shared.arrayBuffer === "function") {
+            pendingSharedFile = shared;
+          }
+        } catch {
+          pendingSharedFile = null;
+        }
+        return Response.redirect("/?share-ready=1", 303);
+      })()
+    );
+    return;
+  }
+
+  if (req.method !== "GET") return;
 
   // Cache static app assets only — never cache user uploads or blob URLs
   event.respondWith(

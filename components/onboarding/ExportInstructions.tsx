@@ -20,7 +20,7 @@ const INSTRUCTIONS: Record<
       "Tap 'More' (on some versions 'Export chat' appears directly).",
       "Select 'Export chat'.",
       "Choose 'Without media' when prompted.",
-      "Save the .zip or .txt file to Downloads / Files or share it to yourself.",
+      "Save the .zip or .txt file to Downloads / Files — or if you installed ChatWrapped to your home screen, share directly to ChatWrapped!",
       "Select that .txt or .zip file right here in ChatWrapped.",
     ],
   },

@@ -78,7 +78,12 @@ export function ChatWrappedApp() {
   }, []);
 
   const handleSelectFile = useCallback(
-    async (file: File, preferredZipEntry?: string, dateOrder: DateOrder = "auto") => {
+    async (
+      file: File,
+      preferredZipEntry?: string,
+      dateOrder: DateOrder = "auto",
+      autoLaunch = false
+    ) => {
       setConfigError(null);
       try {
         const buffer = await file.arrayBuffer();
@@ -100,19 +105,63 @@ export function ChatWrappedApp() {
         lastDemoTextRef.current = null;
         setIsDemo(false);
         setParsed(result);
-        setConfig((prev) =>
-          prev && dateOrder !== "auto"
-            ? { ...prev, dateOrder }
-            : createDefaultConfig(result)
-        );
+        const nextConfig =
+          config && dateOrder !== "auto"
+            ? { ...config, dateOrder }
+            : createDefaultConfig(result);
+        setConfig(nextConfig);
         setWrapped(null);
+
+        if (autoLaunch) {
+          const wrappedRes = await worker.computeWrapped(
+            result.messages,
+            nextConfig
+          );
+          if (wrappedRes.analytics.totalMessages > 0) {
+            lastFileRef.current = null;
+            setWrapped(wrappedRes);
+            setStageMode("story");
+            return;
+          }
+        }
+
         setStageMode("config");
       } catch {
         // Error state already populated by worker hook
       }
     },
-    [worker]
+    [worker, config]
   );
+
+  // Claim a file shared via Android PWA Web Share Target (?share-ready=1) and auto-generate
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!window.location.search.includes("share-ready=1")) return;
+
+    window.history.replaceState({}, "", "/");
+    if (!("serviceWorker" in navigator)) return;
+
+    let cancelled = false;
+    navigator.serviceWorker.ready
+      .then((reg) => {
+        const active = reg.active ?? navigator.serviceWorker.controller;
+        if (!active || cancelled) return;
+        const channel = new MessageChannel();
+        channel.port1.onmessage = (e) => {
+          if (cancelled) return;
+          const file = e.data?.file as File | null | undefined;
+          if (file) {
+            handleSelectFile(file, undefined, "auto", true);
+          }
+        };
+        active.postMessage({ type: "CLAIM_SHARED_FILE" }, [channel.port2]);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [handleSelectFile]);
 
   const handleTryDemo = useCallback(
     async (mode: "individual" | "group") => {
